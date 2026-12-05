@@ -123,7 +123,7 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
   const fee = feeFor(value, d.fee)
   const net = value - fee
   const receive = rate && net > 0 ? (account.currency === 'NGN' ? `₦${(Math.floor(net * rate * 100) / 100).toLocaleString('en', { minimumFractionDigits: 2 })}` : `${(Math.floor(net * 100) / 100).toFixed(2)} USDC`) : null
-  const feeNote = d.fee && d.fee.bps > 0 ? `${d.fee.bps / 100}% fee, at least ${cr(d.fee.minUsd)}` : null
+  const feeNote = d.fee && d.fee.bps > 0 ? `${d.fee.bps / 100}% fee${d.fee.minUsd > 0 ? `, at least ${cr(d.fee.minUsd)}` : ''}` : null
   const held = d.held ?? 0
   const problem = account.opensAt
     ? `New payout details are held for ${plural(d.limits.cooldownHours, 'hour')} to keep your money safe. This one opens ${opensText(account.opensAt)}.`
