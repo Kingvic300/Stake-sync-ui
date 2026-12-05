@@ -177,8 +177,16 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
   function cashOutInKlyro() {
     if (!klyroCfg) return
     klyroCashOut(klyroCfg)
-      .then(() => toast({ title: 'Cash-out started in Klyro', body: 'The naira usually reaches your bank within minutes. Follow it in Klyro.' }))
-      .catch((e) => toast({ tone: 'error', title: 'Cash-out didn’t start', body: klyroErrorText(e), inbox: false }))
+      .then(() => {
+        toast({ title: 'Cash-out started in Klyro', body: 'The naira usually reaches your bank within minutes. Follow it in Klyro.' })
+        onClose()
+      })
+      .catch((e: unknown) => {
+        // Klyro may close its window after "Done" without answering: the cash-out is over either way, so close too.
+        const code = (e as { code?: string })?.code
+        if (code === 'cancelled' || code === 'closed') return onClose()
+        toast({ tone: 'error', title: 'Cash-out didn’t start', body: klyroErrorText(e), inbox: false })
+      })
   }
 
   function finish() {
