@@ -1,7 +1,7 @@
-import { Plus, Trash2, Wallet as WalletIcon } from 'lucide-react'
+import { ExternalLink, Plus, Trash2, Wallet as WalletIcon } from 'lucide-react'
 import { useState } from 'react'
 import { api, ApiError } from '../lib/api'
-import { cx, cr, creditsToUsd, CREDITS_PER_USD, plural } from '../lib/format'
+import { cx, cr, creditsToUsd, CREDITS_PER_USD, plural, shortDate } from '../lib/format'
 import { inputClass } from '../lib/styles'
 import { useApiData } from '../lib/useApiData'
 import { useLedger } from '../state/ledger-context'
@@ -54,12 +54,22 @@ interface Overview {
 
 const statusText: Record<WithdrawalItem['status'], string> = {
   requested: 'Being sent',
-  approved: 'Approved, being sent',
+  approved: 'Being sent',
   sending: 'Being sent',
   paid: 'Sent',
-  rejected: 'Not sent, credits returned',
+  rejected: 'Not sent',
   cancelled: 'Cancelled',
-  reversed: 'Came back from the bank, credits returned',
+  reversed: 'Came back',
+}
+
+const statusTone: Record<WithdrawalItem['status'], string> = {
+  requested: 'text-gold-ink',
+  approved: 'text-gold-ink',
+  sending: 'text-gold-ink',
+  paid: 'text-ink',
+  rejected: 'text-miss',
+  cancelled: 'text-slate',
+  reversed: 'text-miss',
 }
 
 /** The fee on a withdrawal of `value` credits, as the server works it out: a share, at least the minimum, never more than the amount. */
@@ -289,25 +299,41 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
         <section className="mt-7">
           <h3 className="text-sm font-semibold">Recent withdrawals</h3>
           <ul className="mt-2 divide-y divide-line">
-            {d.withdrawals.slice(0, 6).map((w) => (
-              <li key={w.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <div className="font-semibold tabular">
-                    {w.amount} <span className="font-normal text-slate">to {w.to}</span>
+            {d.withdrawals.slice(0, 6).map((w) => {
+              const tx = w.status === 'paid' && w.currency === 'USDC' && w.reference && /^[0-9a-f]{64}$/i.test(w.reference) ? w.reference : null
+              const faded = w.status === 'cancelled'
+              return (
+                <li key={w.id} className="flex items-start justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <div className={cx('font-semibold tabular', faded && 'text-slate')}>{w.amount}</div>
+                    <div className="truncate text-sm text-slate">
+                      to {w.to} · {shortDate(w.createdAt)}
+                    </div>
+                    {(w.status === 'rejected' || w.status === 'reversed') && (
+                      <p className="mt-1 text-sm text-slate">
+                        {w.status === 'rejected' && w.note ? `${w.note}. ` : ''}Your credits were returned.
+                      </p>
+                    )}
+                    {w.status === 'paid' && w.reference && !tx && <p className="mt-1 truncate text-sm text-slate">Reference {w.reference}</p>}
                   </div>
-                  <div className={cx('text-sm', w.status === 'rejected' || w.status === 'reversed' ? 'text-miss' : 'text-slate')}>
-                    {statusText[w.status]}
-                    {w.status === 'rejected' && w.note ? `: ${w.note}` : ''}
-                    {w.status === 'paid' && w.reference ? `. Reference ${w.reference}` : ''}
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    {w.status === 'requested' ? (
+                      <Button variant="secondary" size="sm" onClick={() => void cancel(w)}>
+                        Cancel
+                      </Button>
+                    ) : (
+                      <span className={cx('text-sm font-semibold whitespace-nowrap', statusTone[w.status])}>{statusText[w.status]}</span>
+                    )}
+                    {w.status === 'requested' && <span className="text-xs text-slate">{statusText.requested}</span>}
+                    {tx && (
+                      <a href={`https://stellar.expert/explorer/public/tx/${tx}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline">
+                        View on Stellar <ExternalLink aria-hidden className="size-3.5" />
+                      </a>
+                    )}
                   </div>
-                </div>
-                {w.status === 'requested' && (
-                  <Button variant="secondary" size="sm" onClick={() => void cancel(w)}>
-                    Cancel
-                  </Button>
-                )}
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}
