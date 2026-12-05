@@ -212,7 +212,7 @@ const terms: LegalSection[] = [
           New payout details wait a short period before money can go to them. Each withdrawal is checked and sent within 2–3
           working days, and you can cancel a request until it is approved. Where you withdraw in a different currency from
           the one you paid in, we convert at the rate shown before you confirm. A withdrawal fee (shown before you confirm,
-          currently 1.5% with a minimum of 0.50 credits) is taken from the amount withdrawn. If a withdrawal is rejected,
+          currently 1.5% with a minimum of 5 credits) is taken from the amount withdrawn. If a withdrawal is rejected,
           cancelled or returned by your bank, the full amount, fee included, goes back to your balance.
         </p>
         <p>
@@ -257,7 +257,7 @@ const terms: LegalSection[] = [
             your credits when you freeze.
           </li>
           <li>
-            <strong>Withdrawal fee:</strong> 1.5% of the credits you withdraw, at least 0.50 credits (see “Buying credits and
+            <strong>Withdrawal fee:</strong> 1.5% of the credits you withdraw, at least 5 credits (see “Buying credits and
             withdrawing”).
           </li>
         </ul>
