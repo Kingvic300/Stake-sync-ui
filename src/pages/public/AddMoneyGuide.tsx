@@ -16,7 +16,7 @@ const payWithKlyro = [
 const cashOut = [
   ['Add where the money goes', 'In Wallet, tap Withdraw, then add a Nigerian bank account (paid in naira) or a Stellar USDC address. New details wait a short while before money can go to them, to keep your account safe.'],
   ['Ask for the amount', 'Withdraw any bought credits, including winnings from bought-credit challenges. Welcome credits are play money and can’t be withdrawn.'],
-  ['We send it', 'The team checks each request and sends it within 2–3 working days. You can cancel until it’s approved, and we’ll tell you when it goes.'],
+  ['We send it', 'It goes straight to your Klyro wallet, usually within a minute. We’ll tell you when it lands.'],
 ]
 
 /** Step-by-step guide to buying credits with naira or USDC on Stellar, and withdrawing them. */

@@ -53,9 +53,9 @@ interface Overview {
 }
 
 const statusText: Record<WithdrawalItem['status'], string> = {
-  requested: 'Waiting for review',
+  requested: 'Being sent',
   approved: 'Approved, being sent',
-  sending: 'Being sent to your bank',
+  sending: 'Being sent',
   paid: 'Sent',
   rejected: 'Not sent, credits returned',
   cancelled: 'Cancelled',
@@ -140,8 +140,12 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
     if (!ok) return
     setBusy(true)
     try {
-      await api('/withdrawals', { method: 'POST', body: { accountId: account.id, amount: value } })
-      toast({ title: 'Withdrawal requested', body: `${receive} to ${account.label}. It’s sent within 2–3 working days, and we’ll let you know when it goes.` })
+      const w = await api<{ status: WithdrawalItem['status'] }>('/withdrawals', { method: 'POST', body: { accountId: account.id, amount: value } })
+      toast(
+        w?.status === 'paid'
+          ? { title: 'Withdrawal sent', body: `${receive} is on its way to ${account.label}.` }
+          : { title: 'Sending your withdrawal', body: `${receive} to ${account.label}. It goes out in a few minutes, and we’ll let you know when it lands.` },
+      )
       setAmount('')
       ledger.refresh()
       data.refresh()
@@ -276,7 +280,7 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
         receive && (
           <p className="mt-2 text-sm text-slate">
             You get {receive}
-            {fee > 0 ? ` after the ${cr(fee)} fee` : ''}. This is a request: the team checks it and sends it within 2–3 working days. You can cancel until it’s approved.
+            {fee > 0 ? ` after the ${cr(fee)} fee` : ''}. It’s sent to your Klyro wallet right away.
           </p>
         )
       )}
