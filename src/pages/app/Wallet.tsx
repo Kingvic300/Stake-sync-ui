@@ -122,7 +122,7 @@ export function Wallet() {
                 <HandCoins size={18} /> Ask for credits
               </Button>
               <Button variant="ghost" className="text-white ring-1 ring-white/10 hover:bg-white/10" onClick={() => setSheet('cashout')}>
-                <ArrowUpRight size={18} /> Withdraw
+                <ArrowUpRight size={18} /> Cash out
               </Button>
             </div>
             <CreditRequestStatus mine={creditRequests.data} dark />
@@ -165,7 +165,7 @@ export function Wallet() {
             </Button>
             {ledger.cashable > 0 && (
               <Button variant="ghost" className="text-white ring-1 ring-white/10 hover:bg-white/10" onClick={() => setSheet('cashout')}>
-                <ArrowUpRight size={18} /> Withdraw credits
+                <ArrowUpRight size={18} /> Cash out
               </Button>
             )}
           </div>
