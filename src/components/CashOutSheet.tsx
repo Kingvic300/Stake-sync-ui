@@ -297,7 +297,7 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
   const [busy, setBusy] = useState(false)
   const klyro = useApiData<KlyroInfo>('/credits/deposit/klyro')
   const cfg = klyro.data?.enabled && klyro.data.appId && klyro.data.connectUrl ? { appId: klyro.data.appId, connectUrl: klyro.data.connectUrl } : null
-  // A Stellar address: a Klyro wallet starts with G. Withdrawals go only to the wallet linked to your account.
+  // A Stellar address (a Klyro wallet is a contract, so it starts with C). Withdrawals go only to the wallet linked to your account.
   const ok = /^[GC][A-Z2-7]{55}$/.test(address.trim())
 
   /** Asks Klyro for this person's wallet and links it to the account, so it can take withdrawals. */
