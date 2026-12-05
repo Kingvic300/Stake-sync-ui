@@ -6,7 +6,7 @@ import { inputClass } from '../lib/styles'
 import { useApiData } from '../lib/useApiData'
 import { useLedger } from '../state/ledger-context'
 import { useToast } from '../toast/context'
-import { klyroConnect, klyroErrorText } from '../wallet/klyro/klyroClient'
+import { klyroCashOut, klyroConnect, klyroErrorText } from '../wallet/klyro/klyroClient'
 import type { KlyroInfo } from '../wallet/klyro/KlyroPay'
 import { Sheet } from './Sheet'
 import { Bone } from './Skeleton'
@@ -79,6 +79,7 @@ const opensText = (iso: string) => new Date(iso).toLocaleString(undefined, { wee
  */
 export function CashOutSheet({ onClose }: { onClose: () => void }) {
   const data = useApiData<Overview>('/withdrawals')
+  const klyroInfo = useApiData<KlyroInfo>('/credits/deposit/klyro')
   const ledger = useLedger()
   const toast = useToast()
   const [adding, setAdding] = useState(false)
@@ -174,6 +175,16 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
     }
   }
 
+  const klyroCfg = klyroInfo.data?.enabled && klyroInfo.data.appId && klyroInfo.data.connectUrl ? { appId: klyroInfo.data.appId, connectUrl: klyroInfo.data.connectUrl } : null
+
+  /** Opens Klyro's own cash-out: USDC already in the member's Klyro wallet goes to their bank, all inside Klyro. */
+  function cashOutInKlyro() {
+    if (!klyroCfg) return
+    klyroCashOut(klyroCfg)
+      .then(() => toast({ title: 'Cash-out started in Klyro', body: 'The naira usually reaches your bank within minutes. Follow it in Klyro.' }))
+      .catch((e) => toast({ tone: 'error', title: 'Cash-out didn’t start', body: klyroErrorText(e), inbox: false }))
+  }
+
   return (
     <Sheet
       title="Withdraw"
@@ -197,6 +208,15 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
           </p>
         )}
       </div>
+
+      {klyroCfg && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ring-1 ring-inset ring-line">
+          <p className="min-w-0 flex-1 text-sm text-slate">Already sent to your Klyro wallet? Cash it out to your bank in Klyro.</p>
+          <Button variant="secondary" size="sm" onClick={cashOutInKlyro}>
+            Cash out to bank
+          </Button>
+        </div>
+      )}
 
       <fieldset className="mt-5">
         <legend className="text-sm font-semibold">Send to</legend>
