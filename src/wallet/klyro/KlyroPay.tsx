@@ -5,20 +5,23 @@ import { inputClass } from '../../lib/styles'
 import { useLedger } from '../../state/ledger-context'
 import { useToast } from '../../toast/context'
 import { Button } from '../../components/ui'
-import { VeilMark } from '../../components/VeilMark'
-import { veilClient, veilErrorText } from './veilClient'
+import { KlyroMark } from '../../components/KlyroMark'
+import { klyroErrorText, klyroPay } from './klyroClient'
 
-export interface VeilInfo {
+export interface KlyroInfo {
   enabled: boolean
+  appId?: string
+  connectUrl?: string
   address?: string
   asset?: 'USDC'
   minUsdc?: number
   maxUsdc?: number
 }
 
-/** A payment the server has reserved for this amount: one reference, valid for 30 minutes. */
+/** A payment the server has reserved for this amount: one reference and Klyro request, valid for 30 minutes. */
 interface Intent {
   reference: string
+  requestId: string
   to: string
   amount: string
 }
@@ -30,10 +33,10 @@ const validAmount = (amount: string, min: number, max: number) => {
 }
 
 /**
- * Pay from a Veil wallet. Entering an amount reserves the payment in the background; Veil opens only when
- * Pay is tapped, once. The server confirms the payment on Stellar before adding credits.
+ * Pay from a Klyro wallet. Entering an amount reserves the payment in the background; Klyro's popup opens
+ * only when Pay is tapped, once. The server confirms the payment on Stellar before adding credits.
  */
-export function VeilPay({ info, onDone }: { info: Required<Pick<VeilInfo, 'address' | 'minUsdc' | 'maxUsdc'>>; onDone?: () => void }) {
+export function KlyroPay({ info, onDone }: { info: Required<Pick<KlyroInfo, 'appId' | 'connectUrl' | 'address' | 'minUsdc' | 'maxUsdc'>>; onDone?: () => void }) {
   const toast = useToast()
   const ledger = useLedger()
   const [amount, setAmount] = useState('')
@@ -50,7 +53,7 @@ export function VeilPay({ info, onDone }: { info: Required<Pick<VeilInfo, 'addre
     if (!ok) return
     setReserving(true)
     const t = setTimeout(() => {
-      api<Intent>('/credits/deposit/veil/intent', { method: 'POST', body: { amount: Number(amount) } })
+      api<Intent>('/credits/deposit/klyro/intent', { method: 'POST', body: { amount: Number(amount) } })
         .then((r) => setIntent(r))
         .catch((e) => {
           setNote('')
@@ -66,32 +69,29 @@ export function VeilPay({ info, onDone }: { info: Required<Pick<VeilInfo, 'addre
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [amount])
 
-  // Pay is called straight from the tap, with no await before it, so Veil's window isn't blocked.
+  // Pay is called straight from the tap, with no await before it, so Klyro's window isn't blocked.
   function pay() {
     if (!ok || !intent) return void setNote(ok ? 'Preparing your payment. Try again in a moment.' : `Enter between ${info.minUsdc} and ${info.maxUsdc.toLocaleString('en-US')} USDC (up to 7 decimals).`)
-    const client = veilClient()
-    if (!client) return void setNote('Veil didn’t load. Refresh the page and try again.')
     setBusy('pay')
     setNote('')
-    client
-      .pay({ to: intent.to, amount: intent.amount, asset: 'USDC', reference: intent.reference })
+    klyroPay({ appId: info.appId, connectUrl: info.connectUrl }, intent.requestId)
       .then((r) => {
         setBusy('confirm')
         return confirm(r.hash, intent.reference)
       })
-      .catch((e) => setNote(e instanceof ApiError ? e.message : veilErrorText(e)))
+      .catch((e) => setNote(e instanceof ApiError ? e.message : klyroErrorText(e)))
       .finally(() => setBusy(null))
   }
 
   // The server checks the hash on Stellar. A payment can take a few seconds to show, so ask again for a while.
   async function confirm(hash: string, reference: string) {
     for (let i = 0; i < 20; i++) {
-      const r = await api<{ status: 'credited' | 'pending'; credits: number }>('/credits/deposit/veil/confirm', { method: 'POST', body: { hash, reference } })
+      const r = await api<{ status: 'credited' | 'pending'; credits: number }>('/credits/deposit/klyro/confirm', { method: 'POST', body: { hash, reference } })
       if (r.status === 'credited') {
         ledger.refresh()
         setAmount('')
         setIntent(null)
-        toast({ title: `${cr(r.credits)} added`, body: 'Your Veil payment is confirmed on Stellar.' })
+        toast({ title: `${cr(r.credits)} added`, body: 'Your Klyro payment is confirmed on Stellar.' })
         onDone?.()
         return
       }
@@ -100,16 +100,16 @@ export function VeilPay({ info, onDone }: { info: Required<Pick<VeilInfo, 'addre
     toast({ title: 'Still confirming', body: 'Stellar hasn’t shown the payment yet. It will be added once it does.' })
   }
 
-  const payLabel = busy === 'confirm' ? 'Confirming on Stellar…' : reserving ? 'Preparing…' : 'Pay with Veil'
+  const payLabel = busy === 'confirm' ? 'Confirming on Stellar…' : reserving ? 'Preparing…' : 'Pay with Klyro'
 
   return (
     <div>
       <div className="mb-4 flex items-center gap-3">
-        <VeilMark size={36} />
-        <span className="font-semibold">Veil</span>
+        <KlyroMark size={36} />
+        <span className="font-semibold">Klyro</span>
       </div>
-      <p className="text-[15px]">Pay in USDC from your Veil wallet. You approve each payment with your passkey in Veil. 1 USDC buys 10 credits.</p>
-      <p className="mt-2 text-sm text-slate">Keep a backup of your passkey in Veil. If you lose it without a backup, Veil can’t move your money, and Stake-Sync can’t either.</p>
+      <p className="text-[15px]">Pay in USDC from your Klyro wallet. You approve each payment with your passkey in Klyro. 1 USDC buys 10 credits.</p>
+      <p className="mt-2 text-sm text-slate">Keep a backup of your Klyro wallet. If you lose access without one, Klyro can’t move your money, and Stake-Sync can’t either.</p>
       <div className="mt-5 space-y-3">
         <label className="block">
           <span className="text-sm text-slate">Amount (USDC)</span>
@@ -120,7 +120,7 @@ export function VeilPay({ info, onDone }: { info: Required<Pick<VeilInfo, 'addre
         </Button>
       </div>
       {note && <p className="mt-3 text-sm text-[oklch(52%_0.19_23)]">{note}</p>}
-      <p className="mt-4 text-xs text-slate">Payments are handled by Veil under its own terms and privacy policy. Stake-Sync’s <a className="font-semibold text-cobalt hover:underline" href="/terms">Terms</a> and <a className="font-semibold text-cobalt hover:underline" href="/privacy">Privacy Policy</a> apply to your credits.</p>
+      <p className="mt-4 text-xs text-slate">Payments are handled by Klyro under its own terms and privacy policy. Stake-Sync’s <a className="font-semibold text-cobalt hover:underline" href="/terms">Terms</a> and <a className="font-semibold text-cobalt hover:underline" href="/privacy">Privacy Policy</a> apply to your credits.</p>
     </div>
   )
 }

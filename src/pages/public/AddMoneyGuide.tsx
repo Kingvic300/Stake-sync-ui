@@ -2,14 +2,14 @@ import { ArrowUpRight, KeyRound, ShieldCheck } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import { CtaBand, Faq, PageIntro, SectionHead } from '../../components/marketing'
 import { Button } from '../../components/ui'
-import { VeilMark } from '../../components/VeilMark'
+import { KlyroMark } from '../../components/KlyroMark'
 import { cx } from '../../lib/format'
 import { useReveal } from '../../lib/useReveal'
 
-const payWithVeil = [
-  ['Open Buy credits', 'In Wallet, tap Buy credits. The Veil tab is the way to add money.'],
-  ['Connect Veil once', 'Tap Connect Veil. Veil opens: create your wallet or unlock it with your passkey. On a computer without a fingerprint reader, use a security key such as a YubiKey.'],
-  ['Choose an amount and pay', 'Enter how many USDC, from 1 up to 1,000 at a time. One USDC is ten credits. Tap Pay with Veil, then approve the payment with your passkey.'],
+const payWithKlyro = [
+  ['Open Buy credits', 'In Wallet, tap Buy credits. Klyro is the way to add money.'],
+  ['Choose an amount', 'Enter how many USDC, from 1 up to 1,000 at a time. One USDC is ten credits.'],
+  ['Pay in Klyro', 'Tap Pay with Klyro. Klyro opens in its own window: create your wallet or unlock it with your passkey, check the amount, and approve the payment.'],
   ['We confirm it on Stellar', 'Stake-Sync checks the payment on the Stellar network before adding credits. This usually takes a few seconds. Credits are added once, so a payment is never counted twice.'],
 ]
 
@@ -28,7 +28,7 @@ export function AddMoneyGuide() {
     <div ref={root}>
       <PageIntro
         title="Buy credits in a few minutes"
-        intro="Everything on Stake-Sync runs on credits. One US dollar is ten credits. Pay with Veil, from your passkey wallet, in USDC."
+        intro="Everything on Stake-Sync runs on credits. One US dollar is ten credits. Pay with Klyro, from your passkey wallet, in USDC."
       >
         <Button to="/wallet" size="lg">
           Open my wallet
@@ -37,19 +37,19 @@ export function AddMoneyGuide() {
 
       <section className="border-y border-line bg-surface">
         <div className="mx-auto max-w-[120rem] px-4 py-16 sm:px-6 lg:px-12 2xl:px-16">
-          <div className="flex items-start gap-4 rounded-3xl bg-[#0F0F0F] p-6 text-white sm:p-8">
-            <VeilMark size={44} className="mt-0.5 shrink-0" />
+          <div className="flex items-start gap-4 rounded-3xl bg-[#141416] p-6 text-white sm:p-8">
+            <KlyroMark size={44} className="mt-0.5 shrink-0" />
             <div>
-              <h2 className="font-sans text-lg font-semibold">Payments are handled by Veil</h2>
+              <h2 className="font-sans text-lg font-semibold">Payments are handled by Klyro</h2>
               <p className="mt-2 text-[16px] text-white/70">
-                Veil is a passkey wallet on Stellar. Your passkey approves every payment, there’s no seed phrase, and Stake-Sync never holds your keys. Veil’s own terms apply to your wallet.
+                Klyro is a multi-chain passkey wallet. You pay in USDC on Stellar, your passkey approves every payment, and Stake-Sync never sees your keys. Klyro’s own terms apply to your wallet.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <Steps icon={<KeyRound size={20} />} title="Pay with Veil" intro="Pay in USDC from your Veil wallet. It takes a few taps and your passkey." steps={payWithVeil} shaded />
+      <Steps icon={<KeyRound size={20} />} title="Pay with Klyro" intro="Pay in USDC from your Klyro wallet. It takes a few taps and your passkey." steps={payWithKlyro} shaded />
 
       <Steps icon={<ArrowUpRight size={20} />} title="Taking money out" intro="Bought credits and what you win with them can go to your bank or out as USDC." steps={cashOut} />
 
@@ -59,13 +59,13 @@ export function AddMoneyGuide() {
           <Faq
             items={[
               { q: 'What’s the difference between bought and welcome credits?', a: 'Bought credits are paid for, and so is anything you win with them: you can withdraw them. Welcome credits are a free gift for trying challenges. They’re play money, can’t be withdrawn, and the two never mix in one challenge.' },
-              { q: 'What is Veil?', a: 'A passkey wallet on the Stellar network. You create it with your device’s passkey, or a security key, and you don’t need a seed phrase or a browser extension. Stake-Sync and Veil are separate companies, and Veil’s own terms apply to your wallet.' },
-              { q: 'Do I need to pay any fees to Stake-Sync?', a: 'Stake-Sync charges nothing to buy credits with Veil. Stellar’s network fee is a fraction of a cent, and Veil may show its own charges before you approve.' },
+              { q: 'What is Klyro?', a: 'A multi-chain passkey wallet. You create it with your device’s passkey, or a security key, and you don’t need a browser extension. Stake-Sync and Klyro are separate companies, and Klyro’s own terms apply to your wallet.' },
+              { q: 'Do I need to pay any fees to Stake-Sync?', a: 'Stake-Sync charges nothing to buy credits with Klyro. Stellar’s network fee is a fraction of a cent, and Klyro shows any charges of its own before you approve.' },
               {
                 q: 'My payment didn’t show up',
                 a: (
                   <>
-                    Wait a minute, then tap Pay with Veil again if the confirmation is still pending: the payment is counted once. If it still hasn’t arrived, email{' '}
+                    Wait a minute: Stellar can take a few seconds to show it, and it is counted once. If it still hasn’t arrived, email{' '}
                     <a href="mailto:stakesync2@gmail.com" className="font-semibold text-cobalt underline">
                       stakesync2@gmail.com
                     </a>{' '}
@@ -73,7 +73,7 @@ export function AddMoneyGuide() {
                   </>
                 ),
               },
-              { q: 'Which passkey or security key do I use?', a: 'The same one you used to create your Veil wallet. A passkey only works with the device or security key it was created on, so if you have more than one, use the one that made the wallet.' },
+              { q: 'Which passkey or security key do I use?', a: 'The same one you used to create your Klyro wallet. A passkey only works with the device or security key it was created on, so if you have more than one, use the one that made the wallet.' },
               {
                 q: 'Is my money safe in Stake-Sync?',
                 a: (

@@ -2,14 +2,14 @@ import { KeyRound, ShieldCheck, Wallet } from 'lucide-react'
 import { useRef } from 'react'
 import { CtaBand, SectionHead } from '../../components/marketing'
 import { Button } from '../../components/ui'
-import { VeilMark } from '../../components/VeilMark'
+import { KlyroMark } from '../../components/KlyroMark'
 import { useReveal } from '../../lib/useReveal'
 
 const SUPPORT_EMAIL = 'stakesync2@gmail.com'
 
-const veilSteps = [
-  { icon: KeyRound, title: 'Connect Veil', text: 'Your passkey creates or unlocks your wallet. Link it once to your account.' },
-  { icon: Wallet, title: 'Pay in USDC', text: 'Choose an amount and approve the payment with your passkey in Veil.' },
+const klyroSteps = [
+  { icon: KeyRound, title: 'Open Klyro', text: 'Tap Pay with Klyro. Klyro opens in its own window, where your passkey creates or unlocks your wallet.' },
+  { icon: Wallet, title: 'Pay in USDC', text: 'Check the amount and approve the payment with your passkey in Klyro.' },
   { icon: ShieldCheck, title: 'Stellar confirms it', text: 'We check the payment on Stellar, then add your credits once it’s confirmed.' },
 ]
 
@@ -26,33 +26,33 @@ export function Partners() {
       </section>
 
       <section className="mx-auto max-w-[120rem] px-4 pb-20 sm:px-6 lg:px-12 2xl:px-16">
-        <article className="grid gap-10 rounded-[32px] bg-[#0F0F0F] p-6 text-white ring-1 ring-white/10 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+        <article className="grid gap-10 rounded-[32px] bg-[#141416] p-6 text-white ring-1 ring-white/10 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#FDDA24]/15 px-3 py-1 text-sm font-semibold text-[#FDDA24]">
-              <span className="size-2 rounded-full bg-[#FDDA24]" aria-hidden /> Pilot · Stellar
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#FFD23F]/15 px-3 py-1 text-sm font-semibold text-[#FFD23F]">
+              <span className="size-2 rounded-full bg-[#FFD23F]" aria-hidden /> Stellar · USDC
             </span>
-            <div className="mt-5 flex items-center gap-4"><VeilMark size={56} /><h2 className="text-4xl font-bold leading-tight sm:text-5xl">Veil</h2></div>
+            <div className="mt-5 flex items-center gap-4"><KlyroMark size={56} /><h2 className="text-4xl font-bold leading-tight sm:text-5xl">Klyro</h2></div>
             <p className="mt-4 max-w-xl text-lg text-white/70">
-              A passkey wallet for Stellar. Add money to Stake-Sync from your Veil wallet, with no extension and no seed phrase to write down.
+              A multi-chain passkey wallet. Add money to Stake-Sync in USDC on Stellar from your Klyro wallet, with no browser extension.
             </p>
             <ul className="mt-6 space-y-3 text-[15px] text-white/70">
-              <li className="flex gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#FDDA24]" aria-hidden /> Veil never holds Stake-Sync’s money, and we never hold your key.</li>
-              <li className="flex gap-3"><KeyRound size={18} className="mt-0.5 shrink-0 text-[#FDDA24]" aria-hidden /> Your passkey approves every payment.</li>
+              <li className="flex gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#FFD23F]" aria-hidden /> Klyro never holds Stake-Sync’s money, and we never see your keys.</li>
+              <li className="flex gap-3"><KeyRound size={18} className="mt-0.5 shrink-0 text-[#FFD23F]" aria-hidden /> Your passkey approves every payment.</li>
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button to="/signup">Create your account</Button>
-              <Button to="/wallet" variant="secondary">Add money with Veil</Button>
+              <Button to="/wallet" variant="secondary">Add money with Klyro</Button>
             </div>
           </div>
 
           <ol className="relative space-y-4">
-            {veilSteps.map(({ icon: Icon, title, text }, i) => (
+            {klyroSteps.map(({ icon: Icon, title, text }, i) => (
               <li key={title} className="flex gap-4 rounded-2xl bg-white/5 p-5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#FDDA24] text-[#0F0F0F]">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#FFD23F] text-[#141416]">
                   <Icon size={20} aria-hidden />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#FDDA24]">Step {i + 1}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#FFD23F]">Step {i + 1}</p>
                   <h3 className="mt-0.5 font-semibold">{title}</h3>
                   <p className="mt-1 text-[15px] text-white/70">{text}</p>
                 </div>
@@ -60,14 +60,13 @@ export function Partners() {
             ))}
           </ol>
         </article>
-        <p className="mt-6 text-sm text-slate">Veil is in pilot, so the experience may change.</p>
       </section>
 
       <section className="mx-auto max-w-[120rem] px-4 pb-20 sm:px-6 lg:px-12 2xl:px-16">
         <SectionHead title="Want to partner with us?" intro={<>Wallets, payment providers, and organisations are welcome. Write to <a className="font-semibold text-cobalt hover:underline" href={`mailto:${SUPPORT_EMAIL}?subject=Stake-Sync%20partnership`}>{SUPPORT_EMAIL}</a>.</>} />
       </section>
 
-      <CtaBand title="Add money with Veil" body="Create your account, then buy credits from your Veil wallet." />
+      <CtaBand title="Add money with Klyro" body="Create your account, then buy credits from your Klyro wallet." />
     </div>
   )
 }

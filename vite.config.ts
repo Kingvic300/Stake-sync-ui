@@ -23,6 +23,6 @@ function pdfjsAssets(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [pdfjsAssets(), react(), tailwindcss()],
-  // Veil only accepts its test page at exactly http://localhost:3000.
+  // Klyro Connect only answers origins registered for the app: register http://localhost:3000 for local testing.
   server: { port: 3000, strictPort: true },
 })

@@ -6,7 +6,8 @@ import { inputClass } from '../lib/styles'
 import { useApiData } from '../lib/useApiData'
 import { useLedger } from '../state/ledger-context'
 import { useToast } from '../toast/context'
-import { veilClient, veilErrorText } from '../wallet/veil/veilClient'
+import { klyroConnect, klyroErrorText } from '../wallet/klyro/klyroClient'
+import type { KlyroInfo } from '../wallet/klyro/KlyroPay'
 import { Sheet } from './Sheet'
 import { Bone } from './Skeleton'
 import { Button } from './ui'
@@ -173,19 +174,6 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
     }
   }
 
-  async function cashOutWithVeil() {
-    const veil = veilClient()
-    if (!veil) {
-      toast({ tone: 'error', title: 'Veil didn’t load', body: 'Check your connection, then try again.' })
-      return
-    }
-    try {
-      await veil.cashOut()
-    } catch (e) {
-      toast({ tone: 'error', title: 'Cash out didn’t finish', body: veilErrorText(e), inbox: false })
-    }
-  }
-
   return (
     <Sheet
       title="Withdraw"
@@ -199,9 +187,6 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
       <div className="rounded-2xl bg-ground p-4">
         <div className="text-sm text-slate">You can withdraw</div>
         <div className="font-display text-3xl font-bold tabular">{cr(d.cashable)}</div>
-        <Button variant="secondary" className="mt-3 w-full" onClick={() => void cashOutWithVeil()}>
-          Cash out with Veil
-        </Button>
         <div className="text-sm text-slate">Bought credits and what you won with them. Welcome credits stay in the app.</div>
         {held > 0 && d.heldUntil && (
           <p className="mt-2 text-sm">
@@ -228,7 +213,7 @@ export function CashOutSheet({ onClose }: { onClose: () => void }) {
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{a.label}</span>
                   <span className="block truncate text-sm text-slate">
-                    Veil wallet
+                    USDC wallet
                     {a.opensAt ? `. Opens ${opensText(a.opensAt)}` : ''}
                   </span>
                 </span>
@@ -310,24 +295,26 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
   const toast = useToast()
   const [address, setAddress] = useState('')
   const [busy, setBusy] = useState(false)
-  // A Veil wallet is a contract, so its address starts with C. Withdrawals go only to the Veil wallet you paid with.
-  const ok = /^C[A-Z2-7]{55}$/.test(address.trim())
+  const klyro = useApiData<KlyroInfo>('/credits/deposit/klyro')
+  const cfg = klyro.data?.enabled && klyro.data.appId && klyro.data.connectUrl ? { appId: klyro.data.appId, connectUrl: klyro.data.connectUrl } : null
+  // A Stellar address: a Klyro wallet starts with G. Withdrawals go only to the wallet linked to your account.
+  const ok = /^[GC][A-Z2-7]{55}$/.test(address.trim())
 
-  /** Asks Veil for this person's wallet and links it to the account, so it can take withdrawals. */
-  async function connectVeil() {
-    const veil = veilClient()
-    if (!veil) {
-      toast({ tone: 'error', title: 'Veil didn’t load', body: 'Check your connection, then try again.' })
+  /** Asks Klyro for this person's wallet and links it to the account, so it can take withdrawals. */
+  async function connectKlyro() {
+    if (!cfg) {
+      toast({ tone: 'error', title: 'Klyro isn’t open yet', body: 'Try again later.' })
       return
     }
     setBusy(true)
     try {
-      const { address: wallet } = await veil.connect()
-      await api('/credits/deposit/veil/wallet', { method: 'POST', body: { address: wallet } })
+      // Opened straight from the tap: no await before this, or the browser blocks Klyro's window.
+      const { address: wallet } = await klyroConnect(cfg)
+      await api('/credits/deposit/klyro/wallet', { method: 'POST', body: { address: wallet } })
       setAddress(wallet)
-      toast({ title: 'Veil wallet connected', body: 'Tap Save to use it for withdrawals.' })
+      toast({ title: 'Klyro wallet connected', body: 'Tap Save to use it for withdrawals.' })
     } catch (e) {
-      toast({ tone: 'error', title: 'Couldn’t connect Veil', body: e instanceof ApiError ? e.message : veilErrorText(e) })
+      toast({ tone: 'error', title: 'Couldn’t connect Klyro', body: e instanceof ApiError ? e.message : klyroErrorText(e) })
     } finally {
       setBusy(false)
     }
@@ -338,7 +325,7 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
     setBusy(true)
     try {
       const a = await api<PayoutAccount>('/withdrawals/accounts', { method: 'POST', body: { currency: 'USDC', address: address.trim() } })
-      toast({ title: 'Veil wallet saved', body: `You can withdraw to it in ${plural(cooldownHours, 'hour')}. That wait keeps your money safe if someone gets into your account.` })
+      toast({ title: 'Klyro wallet saved', body: `You can withdraw to it in ${plural(cooldownHours, 'hour')}. That wait keeps your money safe if someone gets into your account.` })
       onAdded(a.id)
     } catch (e) {
       toast({ tone: 'error', title: 'Couldn’t save that wallet', body: e instanceof ApiError ? e.message : 'Please try again.' })
@@ -357,17 +344,17 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
       }
     >
       <div className="space-y-3">
-        <Button variant="secondary" className="w-full" busy={busy} disabled={!usdc} onClick={() => void connectVeil()}>
-          Connect my Veil wallet
+        <Button variant="secondary" className="w-full" busy={busy} disabled={!usdc || !cfg} onClick={() => void connectKlyro()}>
+          Connect my Klyro wallet
         </Button>
-        <p className="text-sm text-slate">Connect your Veil wallet first. Then it fills in below, or you can paste its address.</p>
+        <p className="text-sm text-slate">Connect your Klyro wallet first. Then it fills in below.</p>
         <label className="block">
-          <span className="text-sm font-semibold">Your Veil wallet</span>
-          <span className="mt-0.5 block text-sm text-slate">Withdrawals go only to the Veil wallet you paid with. Its address starts with C. Pay with Veil first if you don’t have one linked yet.</span>
+          <span className="text-sm font-semibold">Your Klyro wallet</span>
+          <span className="mt-0.5 block text-sm text-slate">Withdrawals go only to the Klyro wallet linked to your account. Tap Connect above to link it.</span>
           <input value={address} onChange={(e) => setAddress(e.target.value.trim().toUpperCase())} maxLength={56} className={cx(inputClass, 'mt-2 font-mono')} autoComplete="off" spellCheck={false} />
         </label>
-        <p className="text-sm text-slate">Keep a backup of your passkey in Veil. If you lose it without one, Veil can’t move this money.</p>
-        {!usdc && <p className="text-sm text-miss">Withdrawals to Veil aren’t open yet.</p>}
+        <p className="text-sm text-slate">Keep a backup of your Klyro wallet. If you lose access without one, Klyro can’t move this money.</p>
+        {!usdc && <p className="text-sm text-miss">Withdrawals to Klyro aren’t open yet.</p>}
       </div>
     </Sheet>
   )

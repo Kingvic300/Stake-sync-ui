@@ -3,7 +3,7 @@ import { useRef, type RefObject } from 'react'
 import { DayGrid, Strikes } from '../../components/DayGrid'
 import { CtaBand, Faq, PageIntro, SectionHead } from '../../components/marketing'
 import { Button, ProofChip } from '../../components/ui'
-import { VeilMark } from '../../components/VeilMark'
+import { KlyroMark } from '../../components/KlyroMark'
 import type { Challenge } from '../../data/types'
 import { useApiData } from '../../lib/useApiData'
 import { stakeLabel } from '../../lib/styles'
@@ -67,7 +67,7 @@ export function HowItWorks() {
               },
               {
                 q: 'Do I need to understand crypto?',
-                a: 'No. You pay in USDC from your Veil wallet, a passkey wallet that needs no seed phrase or extension. Veil handles the crypto part, and one US dollar is ten credits.',
+                a: 'No. You pay in USDC from your Klyro wallet, a passkey wallet that needs no browser extension. Klyro handles the crypto part, and one US dollar is ten credits.',
               },
               {
                 q: 'What are credits?',
@@ -416,19 +416,19 @@ function AddMoneySection() {
   return (
     <section className="border-y border-line bg-surface">
       <div className="mx-auto max-w-[120rem] px-4 py-20 sm:px-6 lg:px-12 2xl:px-16">
-        <SectionHead title="Buy credits with Veil" intro="One US dollar is ten credits. Veil is the only way to add money, and it takes USDC." />
-        <div className="mt-10 grid gap-6 rounded-3xl bg-[#0F0F0F] p-6 text-white sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <SectionHead title="Buy credits with Klyro" intro="One US dollar is ten credits. Klyro is the only way to add money, and it takes USDC." />
+        <div className="mt-10 grid gap-6 rounded-3xl bg-[#141416] p-6 text-white sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div>
             <div className="flex items-center gap-3">
-              <VeilMark size={40} />
-              <h3 className="text-2xl font-bold">Veil</h3>
+              <KlyroMark size={40} />
+              <h3 className="text-2xl font-bold">Klyro</h3>
             </div>
-            <p className="mt-3 max-w-xl text-white/70">Connect your Veil wallet once, then pay in USDC. Your passkey approves each payment, and we confirm it on Stellar before your credits arrive.</p>
+            <p className="mt-3 max-w-xl text-white/70">Tap Pay with Klyro and pay in USDC from your Klyro wallet. Your passkey approves each payment, and we confirm it on Stellar before your credits arrive.</p>
           </div>
           <div className="flex items-center gap-4 rounded-2xl bg-white/5 p-4">
             <span className="font-display text-xl font-semibold tabular">20 USDC</span>
             <span className="text-white/60">arrives as</span>
-            <span className="font-display text-xl font-semibold tabular text-[#FDDA24]">20 credits</span>
+            <span className="font-display text-xl font-semibold tabular text-[#FFD23F]">20 credits</span>
           </div>
         </div>
         <p className="mt-6 text-[15px] text-slate">
