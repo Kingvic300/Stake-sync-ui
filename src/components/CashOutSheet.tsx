@@ -379,6 +379,7 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
   const toast = useToast()
   const [address, setAddress] = useState('')
   const [busy, setBusy] = useState(false)
+  const [changeTo, setChangeTo] = useState<string | null>(null)
   const klyro = useApiData<KlyroInfo>('/credits/deposit/klyro')
   const cfg = klyro.data?.enabled && klyro.data.appId && klyro.data.connectUrl ? { appId: klyro.data.appId, connectUrl: klyro.data.connectUrl } : null
   // A Stellar address (a Klyro wallet is a contract, so it starts with C). Withdrawals go only to the wallet linked to your account.
@@ -394,7 +395,16 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
     try {
       // Opened straight from the tap: no await before this, or the browser blocks Klyro's window.
       const { address: wallet } = await klyroConnect(cfg)
-      await api('/credits/deposit/klyro/wallet', { method: 'POST', body: { address: wallet } })
+      try {
+        await api('/credits/deposit/klyro/wallet', { method: 'POST', body: { address: wallet } })
+      } catch (e) {
+        // Another Klyro wallet is linked (e.g. after moving to a new Klyro wallet): offer to change it.
+        if (e instanceof ApiError && e.code === 'wallet_linked') {
+          setChangeTo(wallet)
+          return
+        }
+        throw e
+      }
       setAddress(wallet)
       toast({ title: 'Klyro wallet connected', body: 'Tap Save to use it for withdrawals.' })
     } catch (e) {
@@ -415,6 +425,20 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
       toast({ tone: 'error', title: 'Couldn’t save that wallet', body: e instanceof ApiError ? e.message : 'Please try again.' })
       setBusy(false)
     }
+  }
+
+  if (changeTo) {
+    return (
+      <ChangeKlyroWallet
+        address={changeTo}
+        onClose={() => setChangeTo(null)}
+        onChanged={(a) => {
+          setChangeTo(null)
+          setAddress(a)
+          toast({ title: 'Klyro wallet changed', body: 'Tap Save to use it for withdrawals.' })
+        }}
+      />
+    )
   }
 
   return (
@@ -439,6 +463,79 @@ function AddAccount({ cooldownHours, usdc, onClose, onAdded }: { cooldownHours: 
         </label>
         <p className="text-sm text-slate">Keep a backup of your Klyro wallet. If you lose access without one, Klyro can’t move this money.</p>
         {!usdc && <p className="text-sm text-miss">Withdrawals to Klyro aren’t open yet.</p>}
+      </div>
+    </Sheet>
+  )
+}
+
+/**
+ * Changes the Klyro wallet linked to this account (where withdrawals go), e.g. after moving to a new
+ * Klyro wallet. The new wallet came from Klyro connect; a code emailed to the person confirms it.
+ */
+function ChangeKlyroWallet({ address, onClose, onChanged }: { address: string; onClose: () => void; onChanged: (address: string) => void }) {
+  const toast = useToast()
+  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const short = `${address.slice(0, 4)}…${address.slice(-4)}`
+
+  async function send() {
+    setBusy(true)
+    try {
+      const r = await api<{ to: string }>('/credits/deposit/klyro/wallet/change', { method: 'POST', body: { address } })
+      setSentTo(r.to)
+    } catch (e) {
+      toast({ tone: 'error', title: 'Couldn’t send the code', body: e instanceof ApiError ? e.message : 'Please try again.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function confirm() {
+    setBusy(true)
+    try {
+      const r = await api<{ address: string }>('/credits/deposit/klyro/wallet/change/confirm', { method: 'POST', body: { code } })
+      onChanged(r.address)
+    } catch (e) {
+      toast({ tone: 'error', title: 'Couldn’t change your wallet', body: e instanceof ApiError ? e.message : 'Please try again.' })
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Sheet
+      title="Change your Klyro wallet?"
+      onClose={onClose}
+      footer={
+        sentTo ? (
+          <Button className="w-full" busy={busy} disabled={!/^\d{6}$/.test(code)} onClick={() => void confirm()}>
+            Change wallet
+          </Button>
+        ) : (
+          <Button className="w-full" busy={busy} onClick={() => void send()}>
+            Email me a code
+          </Button>
+        )
+      }
+    >
+      <div className="space-y-3">
+        <p>
+          Your account has a different Klyro wallet linked. Withdrawals would go to <span className="font-mono font-semibold">{short}</span> instead.
+        </p>
+        <p className="text-sm text-slate">Moved to a new Klyro wallet? This is how you switch. Your old wallet’s payout details are removed, and the new wallet opens for withdrawals after the usual safety wait.</p>
+        {sentTo && (
+          <label className="block">
+            <span className="text-sm font-semibold">Code sent to {sentTo}</span>
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              className={cx(inputClass, 'mt-2 font-mono tracking-widest')}
+            />
+          </label>
+        )}
       </div>
     </Sheet>
   )
