@@ -45,9 +45,9 @@ export function PublicLayout() {
         Skip to content
       </a>
       <header ref={menu} className="sticky top-0 z-30 border-b border-line bg-ground">
-        <div className="mx-auto flex h-16 max-w-[120rem] items-center gap-8 px-4 sm:px-6 lg:px-12 2xl:px-16">
-          <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <div className="mx-auto flex h-16 max-w-[120rem] items-center gap-2 px-4 sm:gap-8 sm:px-6 lg:px-12 2xl:px-16">
+          <Logo compact />
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
             {pages.map(([to, label]) => (
               <NavLink
                 key={to}
@@ -71,7 +71,7 @@ export function PublicLayout() {
               </Button>
             ) : (
               <>
-                <Button to="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <Button to="/login" variant="ghost" size="sm" className="max-sm:hidden">
                   Log in
                 </Button>
                 <Button to="/signup" size="sm">
@@ -85,14 +85,14 @@ export function PublicLayout() {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
-              className="grid size-10 place-items-center rounded-full hover:bg-tile md:hidden"
+              className="grid size-10 place-items-center rounded-full hover:bg-tile lg:hidden"
             >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
         {open && (
-          <div id="site-menu" data-menu-panel className="border-t border-line bg-surface md:hidden">
+          <div id="site-menu" data-menu-panel className="border-t border-line bg-surface lg:hidden">
             <ul className="px-4 py-3">
               {pages.map(([to, label]) => (
                 <li key={to}>

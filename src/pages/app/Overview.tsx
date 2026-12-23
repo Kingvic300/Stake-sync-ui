@@ -95,6 +95,8 @@ export function Overview() {
             <Balance />
           </div>
 
+          <GoalPacts />
+
           <Stats active={items.length} />
 
           <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
@@ -104,7 +106,6 @@ export function Overview() {
         </>
       )}
 
-      <GoalPacts />
       <Recommended />
       {code && <JoinCodeSheet onClose={() => setCode(false)} />}
     </div>
@@ -124,9 +125,12 @@ function Today({ items }: { items: MineItem[] }) {
       <Panel>
         <h2 className="text-2xl font-bold">Today</h2>
         <p className="mt-2 text-slate">You’re not in a challenge yet. Pick one and your daily checklist shows up here.</p>
-        <Button to="/explore" className="mt-5">
-          Find a challenge
-        </Button>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button to="/explore">Find a challenge</Button>
+          <Button to="/pacts/new" variant="secondary">
+            Start a Goal Pact
+          </Button>
+        </div>
       </Panel>
     )
   }
@@ -456,34 +460,35 @@ function Activity() {
 
 /** Running pacts, or a free way to start when there are none. */
 function GoalPacts() {
-  const all = useApiData<PactItem[]>('/pacts').data
-  if (!all) return null
-  const active = all.filter((p) => p.status === 'active')
+  const { data: all, error } = useApiData<PactItem[]>('/pacts')
+  if (!all && error) return null
+  const active = all?.filter((p) => p.status === 'active') ?? []
   return (
-    <section className="mt-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <Panel className="mt-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold">Goal Pacts</h2>
           <p className="text-slate">{active.length ? 'Goals we’re checking in on by email' : 'Write down a goal and we’ll check in by email until you’re done. It’s free.'}</p>
         </div>
-        {all.length > 0 && (
-          <Link to="/dashboard?tab=pacts" className="text-[15px] font-semibold text-cobalt hover:underline">
-            See all
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {Boolean(all?.length) && (
+            <Button to="/dashboard?tab=pacts" variant="ghost">
+              See all
+            </Button>
+          )}
+          <Button to="/pacts/new" variant={active.length ? 'secondary' : 'primary'}>
+            <Plus size={18} /> Start a Goal Pact
+          </Button>
+        </div>
       </div>
-      {active.length ? (
+      {active.length > 0 && (
         <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
           {active.map((p) => (
             <PactCard key={p.id} p={p} />
           ))}
         </div>
-      ) : (
-        <Button to="/pacts/new" variant="secondary" className="mt-5">
-          Start a Goal Pact
-        </Button>
       )}
-    </section>
+    </Panel>
   )
 }
 
