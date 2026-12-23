@@ -24,7 +24,7 @@ export function PactPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
         <h1 className="text-3xl font-bold">We couldn’t find that pact</h1>
-        <Button to="/dashboard?tab=pacts" className="mt-8">
+        <Button to="/pacts" className="mt-8">
           See my pacts
         </Button>
       </div>
@@ -71,7 +71,7 @@ function Loaded({ p, setPact }: { p: PactDetail; setPact: (p: PactDetail) => voi
   }
 
   return (
-    <div className="mx-auto max-w-[72rem] px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-[120rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-12 2xl:px-16">
       <header>
         <Tag tone={p.status === 'completed' ? 'cobalt' : p.status === 'paused' ? 'gold' : 'plain'}>{pactState(p)}</Tag>
         <h1 className="mt-1 text-3xl font-bold break-words sm:text-5xl">{p.goal}</h1>

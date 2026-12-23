@@ -87,7 +87,7 @@ const router = createBrowserRouter([
           { path: 'explore', element: lazyPage(() => import('./pages/app/Explore'), 'Explore', <ListPageSkeleton />) },
           { path: 'c/:id', element: lazyPage(() => import('./pages/app/ChallengeDetail'), 'ChallengeDetail', <DetailPageSkeleton />) },
           { path: 'create', element: lazyPage(() => import('./pages/app/Create'), 'Create', <FormPageSkeleton />) },
-          { path: 'pacts', element: <Navigate to="/dashboard?tab=pacts" replace /> },
+          { path: 'pacts', element: lazyPage(() => import('./pages/pacts/MyPacts'), 'MyPacts', <AppPageSkeleton />) },
           { path: 'pacts/new', element: lazyPage(() => import('./pages/pacts/NewPact'), 'NewPact', <FormPageSkeleton />) },
           { path: 'pacts/:id', element: lazyPage(() => import('./pages/pacts/PactPage'), 'PactPage', <DetailPageSkeleton />) },
           { path: 'leaderboard', element: lazyPage(() => import('./pages/app/Leaderboard'), 'Leaderboard', <ListPageSkeleton />) },

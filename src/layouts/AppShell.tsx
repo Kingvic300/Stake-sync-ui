@@ -1,4 +1,4 @@
-import { Banknote, Building2, Compass, Gift, House, LayoutGrid, Plus, Trophy, Wallet } from 'lucide-react'
+import { Banknote, Building2, Compass, Gift, House, LayoutGrid, Plus, Target, Trophy, Wallet } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { FlaggedNotice } from '../components/AccountStanding'
 import { Logo } from '../components/Logo'
@@ -15,6 +15,7 @@ import { ThemeToggle } from '../components/ThemeToggle'
 const nav = [
   { to: '/overview', label: 'Overview', short: 'Home', icon: House },
   { to: '/dashboard', label: 'My challenges', short: 'Mine', icon: LayoutGrid },
+  { to: '/pacts', label: 'Goal Pacts', icon: Target, desktopOnly: true },
   { to: '/create', label: 'Create', icon: Plus },
   { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy, desktopOnly: true },
@@ -42,7 +43,10 @@ export function AppShell() {
                 to={n.to}
                 className={({ isActive }) =>
                   cx(
-                    'rounded-lg px-3 py-2 text-[15px] font-semibold whitespace-nowrap transition-colors',
+                    'rounded-lg px-2 py-2 text-[15px] 2xl:px-3 font-semibold whitespace-nowrap transition-colors',
+                    // Laptops: these are in the account menu, and the credits beside the nav open the wallet.
+                    (n.to === '/leaderboard' || n.to === '/orgs') && 'max-2xl:hidden',
+                    n.to === '/wallet' && 'max-xl:hidden',
                     isActive ? 'bg-tile text-ink' : 'text-slate hover:text-ink',
                   )
                 }

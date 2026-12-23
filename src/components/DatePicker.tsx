@@ -37,10 +37,10 @@ export function DatePicker({ value, onChange, min, max, label, placeholder = 'Pi
     }
   }, [open])
 
-  // Monday-first grid with leading blanks.
+  // Monday-first grid with leading blanks. The next month's first days follow on, so late in a month
+  // there are still days to pick without changing page.
   const lead = (month.getDay() + 6) % 7
-  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-  const cells = [...Array.from({ length: lead }, () => null), ...Array.from({ length: days }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))]
+  const cells = [...Array.from({ length: lead }, () => null), ...Array.from({ length: 42 - lead }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))]
   const today = ymd(new Date())
   const blocked = (d: Date) => (min ? ymd(d) < min : false) || (max ? ymd(d) > max : false)
   const prevBlocked = min ? ymd(new Date(month.getFullYear(), month.getMonth(), 0)) < min : false
@@ -100,11 +100,11 @@ export function DatePicker({ value, onChange, min, max, label, placeholder = 'Pi
                   }}
                   className={cx(
                     'grid h-9 place-items-center rounded-lg text-sm tabular transition-colors',
-                    on ? 'bg-cobalt font-semibold text-white' : off ? 'text-slate' : 'hover:bg-ground',
+                    on ? 'bg-cobalt font-semibold text-white' : off ? 'text-slate opacity-40' : 'font-semibold hover:bg-ground',
                     !on && key === today && 'ring-1 ring-line ring-inset',
                   )}
                 >
-                  {d.getDate()}
+                  {d.getDate() === 1 ? <span className="text-xs">{d.toLocaleDateString('en-US', { month: 'short' })} 1</span> : d.getDate()}
                 </button>
               )
             })}

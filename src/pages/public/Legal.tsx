@@ -433,7 +433,7 @@ const privacy: LegalSection[] = [
         <p>
           <strong>Goal Pacts:</strong> your goal, answers and notes, and the email addresses of partners you invite. The
           partners who accept see your goal, answers and notes. If someone invited you, we use your address only for that
-          pact’s emails. Every one of them lets you leave, and every invite lets you block future ones.
+          pact’s emails. A few of our moderators can see goals, to deal with abuse, but not notes. Every one of them lets you leave, and every invite lets you block future ones.
         </p>
       </>
     ),

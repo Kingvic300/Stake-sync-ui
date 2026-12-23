@@ -87,7 +87,7 @@ export function CheckInAnswer() {
           <p className="mt-3 break-words text-slate">
             You answered {answerLabel(c.answer!)} for “{c.goal}”.{c.partners > 0 && c.pactStatus !== 'paused' && ` We’ve told your ${c.partners === 1 ? 'partner' : 'partners'}.`}
           </p>
-          <Button to={c.isFinal ? '/pacts/new' : '/dashboard?tab=pacts'} variant="secondary" className="mt-6">
+          <Button to={c.isFinal ? '/pacts/new' : '/pacts'} variant="secondary" className="mt-6">
             {c.isFinal ? 'Start a new pact' : 'See my pacts'}
           </Button>
         </Panel>

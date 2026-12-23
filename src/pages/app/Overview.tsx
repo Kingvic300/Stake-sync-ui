@@ -472,7 +472,7 @@ function GoalPacts() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {Boolean(all?.length) && (
-            <Button to="/dashboard?tab=pacts" variant="ghost">
+            <Button to="/pacts" variant="ghost">
               See all
             </Button>
           )}
