@@ -1,15 +1,17 @@
 import { BookOpen, Camera, CalendarPlus, ClipboardCheck, Check, ChevronDown, Hourglass, ImagePlus, LogOut, Plus, Scale, Share2, Snowflake, Trophy } from 'lucide-react'
 import { ShareSheet } from '../../components/ShareSheet'
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { DayGrid, GridLegend, Strikes } from '../../components/DayGrid'
 import { CalendarReminderSheet } from '../../components/CalendarReminder'
 import { LeaveChallengeSheet } from '../../components/LeaveChallenge'
 import { CreditKindTag } from '../../components/ChallengeItem'
+import { PactCard } from '../../components/PactParts'
 import { PhotoProofSheet } from '../../components/ProofSheets'
 import { Sheet } from '../../components/Sheet'
 import { Tabs } from '../../components/Tabs'
 import { Button, PageHeader, ProofChip, ProviderMark, Tag } from '../../components/ui'
+import { isOpen, type PactItem } from '../../data/pacts'
 import { useMine, type PastItem } from '../../data/useMine'
 import { useApiData } from '../../lib/useApiData'
 import { RetryPanel } from '../../components/RetryPanel'
@@ -26,12 +28,15 @@ import { keepWaiting } from '../../lib/lazyPage'
 
 const SignButton = lazy(() => keepWaiting(import('../../wallet/SignButton')))
 
-type Tab = 'active' | 'hosting' | 'completed'
+type Tab = 'active' | 'hosting' | 'completed' | 'pacts'
 
 export function MyChallenges() {
-  const [tab, setTab] = useState<Tab>('active')
+  const [params, setParams] = useSearchParams()
+  const tab = (['hosting', 'completed', 'pacts'] as const).find((t) => t === params.get('tab')) ?? 'active'
+  const setTab = (t: Tab) => setParams(t === 'active' ? {} : { tab: t }, { replace: true })
   const { mine, error, refresh } = useMine()
   const hosted = useApiData<Hosted[]>('/me/hosting')
+  const pacts = useApiData<PactItem[]>('/pacts')
   const hostedIds = new Set((hosted.data ?? []).map((h) => h.challenge.id))
   const active = mine?.active ?? []
   const finished = mine?.finished ?? []
@@ -79,11 +84,14 @@ export function MyChallenges() {
           { id: 'active', label: 'Active', count: mine ? active.length : undefined },
           { id: 'hosting', label: 'Hosting', count: hosted.data ? hosted.data.length : undefined },
           { id: 'completed', label: 'Ended', count: mine ? finished.length : undefined },
+          { id: 'pacts', label: 'Goal Pacts', count: pacts.data?.filter((p) => isOpen(p.status)).length },
         ]}
         active={tab}
         onChange={setTab}
       />
-      {tab === 'hosting' ? (
+      {tab === 'pacts' ? (
+        pacts.data ? <Pacts list={pacts.data} /> : pacts.error ? <RetryPanel className="mt-6" onRetry={pacts.refresh} /> : <PanelSkeleton className="mt-6" rows={4} />
+      ) : tab === 'hosting' ? (
         !hosted.data ? (
           hosted.error ? <RetryPanel className="mt-6" onRetry={hosted.refresh} /> : <PanelSkeleton className="mt-6" rows={4} />
         ) : (
@@ -113,6 +121,44 @@ export function MyChallenges() {
       ) : (
         <Finished items={finished} />
       )}
+    </div>
+  )
+}
+
+function Pacts({ list }: { list: PactItem[] }) {
+  if (!list.length) {
+    return (
+      <div className="mt-6 rounded-3xl bg-surface px-6 py-14 text-center">
+        <h2 className="text-2xl font-bold">No Goal Pacts yet</h2>
+        <p className="mx-auto mt-2 max-w-md text-slate">Write down a goal, get regular check-ins by email, and ask up to two people to keep you to it. It’s free.</p>
+        <Button to="/pacts/new" className="mt-6">
+          Start a Goal Pact
+        </Button>
+      </div>
+    )
+  }
+  const groups = [
+    { title: 'Active', items: list.filter((p) => p.status === 'active') },
+    { title: 'Paused', items: list.filter((p) => p.status === 'paused') },
+    { title: 'Finished', items: list.filter((p) => !isOpen(p.status)) },
+  ].filter((g) => g.items.length)
+  return (
+    <div className="mt-6 space-y-8">
+      {groups.map((g) => (
+        <section key={g.title}>
+          <h2 className="text-xl font-bold">{g.title}</h2>
+          <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {g.items.map((p) => (
+              <li key={p.id}>
+                <PactCard p={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <Button to="/pacts/new" variant="secondary">
+        <Plus size={18} /> Start a Goal Pact
+      </Button>
     </div>
   )
 }

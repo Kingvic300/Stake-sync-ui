@@ -430,6 +430,11 @@ const privacy: LegalSection[] = [
           <strong>Usage and device information:</strong> pages and features you use, approximate location from your IP
           address, device and browser type, and diagnostic logs.
         </p>
+        <p>
+          <strong>Goal Pacts:</strong> your goal, answers and notes, and the email addresses of partners you invite. The
+          partners who accept see your goal, answers and notes. If someone invited you, we use your address only for that
+          pact’s emails. Every one of them lets you leave, and every invite lets you block future ones.
+        </p>
       </>
     ),
   },

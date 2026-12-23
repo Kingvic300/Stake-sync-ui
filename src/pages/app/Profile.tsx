@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarPlus, Check, Flag, Link2, Share2 } from 'lucide-react'
+import { BadgeCheck, CalendarPlus, Check, Flag, Link2, Share2, Target } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/context'
@@ -45,6 +45,8 @@ interface ApiProfile {
   completionRate?: number | null
   connected?: { provider: Provider; account: string }[]
   orgs?: { slug: string; name: string }[]
+  /** Goal Pacts the owner chose to show. Self-reported, unlike everything else here. */
+  pacts?: { id: string; goal: string; completedAt: string | null }[]
   achievements?: Achievement[]
   history?: PastItem[]
 }
@@ -243,6 +245,7 @@ function ProfileBody({ handle, own, remote }: { handle: string; own: boolean; re
         />
         <div className="pt-6">
           {tab === 'achievements' && <Achievements list={v.achievements} own={own} name={person.name.split(' ')[0]} />}
+          {tab === 'achievements' && <CompletedPacts list={remote.pacts ?? []} />}
           {tab === 'active' && own && <Active />}
           {tab === 'history' && <History items={remote.history ?? []} />}
           {tab === 'settings' && own && <Settings />}
@@ -284,6 +287,26 @@ function Achievements({ list, own, name }: { list: Achievement[]; own: boolean; 
         </li>
       ))}
     </ul>
+  )
+}
+
+function CompletedPacts({ list }: { list: NonNullable<ApiProfile['pacts']> }) {
+  if (!list.length) return null
+  return (
+    <section className="mt-8">
+      <h3 className="text-xl font-semibold">Goals completed</h3>
+      <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((p) => (
+          <li key={p.id} className="rounded-3xl bg-surface p-6">
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate">
+              <Target size={15} aria-hidden /> Self-reported
+            </span>
+            <p className="mt-2 text-lg font-semibold break-words">{p.goal}</p>
+            {p.completedAt && <p className="text-[15px] text-slate">Completed {new Date(p.completedAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

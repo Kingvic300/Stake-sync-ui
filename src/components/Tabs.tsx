@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { cx } from '../lib/format'
 import { gsap, prefersMotion, useGSAP } from '../lib/gsap'
 
@@ -39,6 +39,22 @@ export function Tabs<T extends string>({ tabs, active, onChange, label }: Props<
     },
     { scope: root, dependencies: [active, tabs.length] },
   )
+
+  // Counts and fonts load after the first measure and move the tabs: keep the pill on the selected one.
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const watch = new ResizeObserver(() => {
+      const on = el.querySelector<HTMLElement>('[aria-selected="true"]')
+      if (!on || !pill.current) return
+      gsap.set(pill.current, { x: on.offsetLeft, width: on.offsetWidth })
+      const sc = el.parentElement!
+      const right = on.offsetLeft + on.offsetWidth + 16 - sc.clientWidth
+      if (right > sc.scrollLeft) sc.scrollLeft = right
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
 
   function onKeyDown(e: React.KeyboardEvent) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return

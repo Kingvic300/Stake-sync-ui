@@ -7,8 +7,10 @@ import { AddMoneySheet } from '../../components/AddMoneySheet'
 import { BuyCreditsSheet } from '../../components/BuyCreditsSheet'
 import { CreditPill } from '../../components/CreditKind'
 import { JoinCodeSheet } from '../../components/JoinCode'
+import { PactCard } from '../../components/PactParts'
 import { Button, Panel, ProviderMark } from '../../components/ui'
 import type { Challenge, Notice, Participation } from '../../data/types'
+import type { PactItem } from '../../data/pacts'
 import { useMine, type MineItem } from '../../data/useMine'
 import { RetryPanel } from '../../components/RetryPanel'
 import { AppPageSkeleton } from '../../components/Skeleton'
@@ -102,6 +104,7 @@ export function Overview() {
         </>
       )}
 
+      <GoalPacts />
       <Recommended />
       {code && <JoinCodeSheet onClose={() => setCode(false)} />}
     </div>
@@ -446,6 +449,41 @@ function Activity() {
         ))}
       </ul>
     </Panel>
+  )
+}
+
+/* -------------------------------------------------------------- Goal Pacts */
+
+/** Running pacts, or a free way to start when there are none. */
+function GoalPacts() {
+  const all = useApiData<PactItem[]>('/pacts').data
+  if (!all) return null
+  const active = all.filter((p) => p.status === 'active')
+  return (
+    <section className="mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold">Goal Pacts</h2>
+          <p className="text-slate">{active.length ? 'Goals we’re checking in on by email' : 'Write down a goal and we’ll check in by email until you’re done. It’s free.'}</p>
+        </div>
+        {all.length > 0 && (
+          <Link to="/dashboard?tab=pacts" className="text-[15px] font-semibold text-cobalt hover:underline">
+            See all
+          </Link>
+        )}
+      </div>
+      {active.length ? (
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
+          {active.map((p) => (
+            <PactCard key={p.id} p={p} />
+          ))}
+        </div>
+      ) : (
+        <Button to="/pacts/new" variant="secondary" className="mt-5">
+          Start a Goal Pact
+        </Button>
+      )}
+    </section>
   )
 }
 

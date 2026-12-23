@@ -3,6 +3,8 @@ Allow: /
 Disallow: /dashboard
 Disallow: /settings
 Disallow: /messages
+Disallow: /pact/
+Disallow: /pacts
 Disallow: /api/
 
 Sitemap: https://www.usestakesync.xyz/sitemap.xml
