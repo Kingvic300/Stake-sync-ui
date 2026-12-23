@@ -1,9 +1,9 @@
 import { Check, Hourglass, Minus, Target, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { answerLabel, checkInDay, isOpen, pactState, type Answer, type PactCheckIn, type PactItem } from '../data/pacts'
+import { answerLabel, checkInDay, pactState, type Answer, type PactCheckIn, type PactItem } from '../data/pacts'
 import { cx, plural } from '../lib/format'
-import { Button, Tag } from './ui'
+import { Tag } from './ui'
 
 const chips: Record<Answer | 'missed' | 'waiting', { className: string; icon: ReactNode }> = {
   yes: { className: 'bg-cobalt-soft text-cobalt-deep', icon: <Check size={13} strokeWidth={3} /> },
@@ -61,41 +61,5 @@ export function PactCard({ p }: { p: PactItem }) {
       </p>
       {running && p.nextCheckInAt && <p className="text-sm text-slate">Next check-in {checkInDay(p.nextCheckInAt, p.timezone)}</p>}
     </article>
-  )
-}
-
-/** Every pact, grouped by where it stands. */
-export function PactList({ list }: { list: PactItem[] }) {
-  if (!list.length) {
-    return (
-      <div className="mt-6 rounded-3xl bg-surface px-6 py-14 text-center">
-        <h2 className="text-2xl font-bold">No Goal Pacts yet</h2>
-        <p className="mx-auto mt-2 max-w-md text-slate">Write down a goal, get regular check-ins by email, and ask up to two people to keep you to it. It’s free.</p>
-        <Button to="/pacts/new" className="mt-6">
-          Start a Goal Pact
-        </Button>
-      </div>
-    )
-  }
-  const groups = [
-    { title: 'Active', items: list.filter((p) => p.status === 'active') },
-    { title: 'Paused', items: list.filter((p) => p.status === 'paused') },
-    { title: 'Finished', items: list.filter((p) => !isOpen(p.status)) },
-  ].filter((g) => g.items.length)
-  return (
-    <div className="mt-6 space-y-8">
-      {groups.map((g) => (
-        <section key={g.title}>
-          <h2 className="text-xl font-bold">{g.title}</h2>
-          <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {g.items.map((p) => (
-              <li key={p.id}>
-                <PactCard p={p} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
   )
 }

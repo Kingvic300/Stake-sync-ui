@@ -7,6 +7,7 @@ import { AddMoneySheet } from '../../components/AddMoneySheet'
 import { BuyCreditsSheet } from '../../components/BuyCreditsSheet'
 import { CreditPill } from '../../components/CreditKind'
 import { JoinCodeSheet } from '../../components/JoinCode'
+import { CreateChooser } from '../../components/CreateChooser'
 import { PactCard } from '../../components/PactParts'
 import { Button, Panel, ProviderMark } from '../../components/ui'
 import type { Challenge, Notice, Participation } from '../../data/types'
@@ -31,6 +32,7 @@ export function Overview() {
   const { session } = useAuth()
   const root = useRef<HTMLDivElement>(null)
   const first = session?.name.split(' ')[0] || 'there'
+  const [creating, setCreating] = useState(false)
   const [code, setCode] = useState(false)
   // Read the clock once per visit, not on every render.
   const [today] = useState(() => {
@@ -80,7 +82,7 @@ export function Overview() {
           <Button to="/explore" variant="secondary">
             Find a challenge
           </Button>
-          <Button to="/create">
+          <Button aria-haspopup="dialog" onClick={() => setCreating(true)}>
             <Plus size={18} /> Create
           </Button>
         </div>
@@ -107,6 +109,7 @@ export function Overview() {
       )}
 
       <Recommended />
+      {creating && <CreateChooser onClose={() => setCreating(false)} />}
       {code && <JoinCodeSheet onClose={() => setCode(false)} />}
     </div>
   )

@@ -27,6 +27,10 @@ interface PactBase {
 export interface PactItem extends PactBase {
   answered: number
   partnerCount: number
+  /** Newest first */
+  checkIns: PactCheckIn[]
+  /** Still to be sent */
+  upcoming: number
 }
 
 export interface PactCheckIn {

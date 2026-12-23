@@ -1,6 +1,8 @@
 import { Banknote, Building2, Compass, Gift, House, LayoutGrid, Plus, Target, Trophy, Wallet } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { FlaggedNotice } from '../components/AccountStanding'
+import { CreateChooser } from '../components/CreateChooser'
 import { Logo } from '../components/Logo'
 import { ReconnectPrompt } from '../components/ReconnectPrompt'
 import { ScrollToTop } from '../components/ScrollToTop'
@@ -23,7 +25,11 @@ const nav = [
   { to: '/wallet', label: 'Wallet', icon: Wallet },
 ]
 
+const navLink = 'rounded-lg px-2 py-2 text-[15px] font-semibold whitespace-nowrap transition-colors 2xl:px-3'
+
 export function AppShell() {
+  const [creating, setCreating] = useState(false)
+  const { pathname } = useLocation()
   const ledger = useLedger()
   return (
     <div className="flex min-h-dvh flex-col">
@@ -37,23 +43,29 @@ export function AppShell() {
         <div className="mx-auto flex h-16 max-w-[120rem] items-center gap-2 px-4 sm:gap-6 sm:px-6 lg:px-12 2xl:px-16">
           <Logo to="/overview" compact />
           <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1">
-            {nav.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                className={({ isActive }) =>
-                  cx(
-                    'rounded-lg px-2 py-2 text-[15px] 2xl:px-3 font-semibold whitespace-nowrap transition-colors',
-                    // Laptops: these are in the account menu, and the credits beside the nav open the wallet.
-                    (n.to === '/leaderboard' || n.to === '/orgs') && 'max-2xl:hidden',
-                    n.to === '/wallet' && 'max-xl:hidden',
-                    isActive ? 'bg-tile text-ink' : 'text-slate hover:text-ink',
-                  )
-                }
-              >
-                {n.label}
-              </NavLink>
-            ))}
+            {nav.map((n) =>
+              n.to === '/create' ? (
+                <button key={n.to} type="button" aria-haspopup="dialog" onClick={() => setCreating(true)} className={cx(navLink, pathname === '/create' ? 'bg-tile text-ink' : 'text-slate hover:text-ink')}>
+                  {n.label}
+                </button>
+              ) : (
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  className={({ isActive }) =>
+                    cx(
+                      navLink,
+                      // Laptops: these are in the account menu, and the credits beside the nav open the wallet.
+                      (n.to === '/leaderboard' || n.to === '/orgs') && 'max-2xl:hidden',
+                      n.to === '/wallet' && 'max-xl:hidden',
+                      isActive ? 'bg-tile text-ink' : 'text-slate hover:text-ink',
+                    )
+                  }
+                >
+                  {n.label}
+                </NavLink>
+              ),
+            )}
           </nav>
           <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
             {/* Both kinds of credits, each in its own colour and icon: blue banknote = bought, gold gift = welcome. */}
@@ -95,33 +107,29 @@ export function AppShell() {
         <ul className="grid grid-cols-5">
           {nav.filter((n) => !('desktopOnly' in n)).map((n) => (
             <li key={n.to}>
-              <NavLink
-                to={n.to}
-                className={({ isActive }) =>
-                  cx(
-                    'flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold',
-                    isActive ? 'text-cobalt' : 'text-slate',
-                  )
-                }
-              >
-                {n.to === '/create' ? (
-                  // Raised above the bar: the one action that starts something new.
+              {n.to === '/create' ? (
+                // Raised above the bar: the one action that starts something new.
+                <button type="button" aria-haspopup="dialog" onClick={() => setCreating(true)} className="flex h-16 w-full flex-col items-center justify-center">
                   <span className="grid size-12 -translate-y-4 place-items-center rounded-2xl bg-ink text-white shadow-lg ring-4 ring-surface transition-transform active:scale-95">
                     <n.icon size={22} />
                     <span className="sr-only">{n.label}</span>
                   </span>
-                ) : (
-                  <>
-                    <n.icon size={21} />
-                    {'short' in n && n.short ? n.short : n.label}
-                  </>
-                )}
-              </NavLink>
+                </button>
+              ) : (
+                <NavLink
+                  to={n.to}
+                  className={({ isActive }) => cx('flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', isActive ? 'text-cobalt' : 'text-slate')}
+                >
+                  <n.icon size={21} />
+                  {'short' in n && n.short ? n.short : n.label}
+                </NavLink>
+              )}
             </li>
           ))}
         </ul>
       </nav>
       <ScrollToTop />
+      {creating && <CreateChooser onClose={() => setCreating(false)} />}
     </div>
   )
 }

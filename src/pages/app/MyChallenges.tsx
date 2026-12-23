@@ -1,17 +1,15 @@
 import { BookOpen, Camera, CalendarPlus, ClipboardCheck, Check, ChevronDown, Hourglass, ImagePlus, LogOut, Plus, Scale, Share2, Snowflake, Trophy } from 'lucide-react'
 import { ShareSheet } from '../../components/ShareSheet'
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { DayGrid, GridLegend, Strikes } from '../../components/DayGrid'
 import { CalendarReminderSheet } from '../../components/CalendarReminder'
 import { LeaveChallengeSheet } from '../../components/LeaveChallenge'
 import { CreditKindTag } from '../../components/ChallengeItem'
-import { PactList } from '../../components/PactParts'
 import { PhotoProofSheet } from '../../components/ProofSheets'
 import { Sheet } from '../../components/Sheet'
 import { Tabs } from '../../components/Tabs'
 import { Button, PageHeader, ProofChip, ProviderMark, Tag } from '../../components/ui'
-import { isOpen, type PactItem } from '../../data/pacts'
 import { useMine, type PastItem } from '../../data/useMine'
 import { useApiData } from '../../lib/useApiData'
 import { RetryPanel } from '../../components/RetryPanel'
@@ -28,15 +26,14 @@ import { keepWaiting } from '../../lib/lazyPage'
 
 const SignButton = lazy(() => keepWaiting(import('../../wallet/SignButton')))
 
-type Tab = 'active' | 'hosting' | 'completed' | 'pacts'
+type Tab = 'active' | 'hosting' | 'completed'
 
 export function MyChallenges() {
   const [params, setParams] = useSearchParams()
-  const tab = (['hosting', 'completed', 'pacts'] as const).find((t) => t === params.get('tab')) ?? 'active'
+  const tab = (['hosting', 'completed'] as const).find((t) => t === params.get('tab')) ?? 'active'
   const setTab = (t: Tab) => setParams(t === 'active' ? {} : { tab: t }, { replace: true })
   const { mine, error, refresh } = useMine()
   const hosted = useApiData<Hosted[]>('/me/hosting')
-  const pacts = useApiData<PactItem[]>('/pacts')
   const hostedIds = new Set((hosted.data ?? []).map((h) => h.challenge.id))
   const active = mine?.active ?? []
   const finished = mine?.finished ?? []
@@ -62,6 +59,9 @@ export function MyChallenges() {
     [tab],
   )
 
+  // Goal Pacts were a tab here before they had their own page.
+  if (params.get('tab') === 'pacts') return <Navigate to="/pacts" replace />
+
   return (
     <div ref={root} className="mx-auto max-w-[120rem] px-4 py-8 sm:px-6 lg:px-12 2xl:px-16 sm:py-10">
       <PageHeader
@@ -84,14 +84,11 @@ export function MyChallenges() {
           { id: 'active', label: 'Active', count: mine ? active.length : undefined },
           { id: 'hosting', label: 'Hosting', count: hosted.data ? hosted.data.length : undefined },
           { id: 'completed', label: 'Ended', count: mine ? finished.length : undefined },
-          { id: 'pacts', label: 'Goal Pacts', count: pacts.data?.filter((p) => isOpen(p.status)).length },
         ]}
         active={tab}
         onChange={setTab}
       />
-      {tab === 'pacts' ? (
-        pacts.data ? <PactList list={pacts.data} /> : pacts.error ? <RetryPanel className="mt-6" onRetry={pacts.refresh} /> : <PanelSkeleton className="mt-6" rows={4} />
-      ) : tab === 'hosting' ? (
+      {tab === 'hosting' ? (
         !hosted.data ? (
           hosted.error ? <RetryPanel className="mt-6" onRetry={hosted.refresh} /> : <PanelSkeleton className="mt-6" rows={4} />
         ) : (
