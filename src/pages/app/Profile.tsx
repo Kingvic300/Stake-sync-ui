@@ -301,7 +301,7 @@ function CompletedPacts({ list }: { list: NonNullable<ApiProfile['pacts']> }) {
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate">
               <Target size={15} aria-hidden /> Self-reported
             </span>
-            <p className="mt-2 text-lg font-semibold break-words">{p.goal}</p>
+            <p className="mt-2 line-clamp-4 text-lg font-semibold break-words">{p.goal}</p>
             {p.completedAt && <p className="text-[15px] text-slate">Completed {new Date(p.completedAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>}
           </li>
         ))}

@@ -58,6 +58,13 @@ async function drawCard(goal: string, deadline: string): Promise<Blob> {
     ctx.font = `700 ${size}px ${DISPLAY}`
     lines = wrap(ctx, goal, W - PAD * 2)
   } while (size > 44 && lines.length * size * 1.12 > 780)
+  // A long goal is cut short, so it never runs over the deadline below it.
+  const fits = Math.floor(780 / (size * 1.12))
+  if (lines.length > fits) {
+    let last = lines[fits - 1]
+    while (last && ctx.measureText(`${last}…`).width > W - PAD * 2) last = last.slice(0, -1)
+    lines = [...lines.slice(0, fits - 1), `${last.trimEnd()}…`]
+  }
   ctx.fillStyle = '#ffffff'
   lines.forEach((l, i) => ctx.fillText(l, PAD, 220 + i * size * 1.12))
 

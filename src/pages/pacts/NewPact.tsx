@@ -160,7 +160,7 @@ export function NewPact() {
             {step === 'Review' && (
               <>
                 <Head title="Review" intro="Check it over. You can edit or cancel any time after you start." />
-                <p className="mt-6 text-2xl font-bold break-words">{d.goal}</p>
+                <p className={cx('mt-6 font-bold break-words', d.goal.length > 200 ? 'text-lg' : 'text-2xl')}>{d.goal}</p>
                 {d.reason.trim() && <p className="mt-2 break-words whitespace-pre-line text-slate">{d.reason}</p>}
                 <dl className="mt-6 grid gap-5 border-t border-line pt-6 sm:grid-cols-3">
                   <Fact label="Check-ins" value={RHYTHMS.find((r) => r.value === d.rhythm)!.label} />
@@ -212,7 +212,7 @@ function Preview({ d, dates, partners }: { d: PactDraft; dates: PactPreview['dat
         <span className="inline-flex items-center gap-1.5 text-sm text-slate">
           <Target size={15} aria-hidden /> Goal Pact
         </span>
-        <p className={cx('mt-1 text-xl font-bold break-words', !d.goal.trim() && 'text-slate')}>{d.goal.trim() || 'Your goal'}</p>
+        <p className={cx('mt-1 line-clamp-6 text-xl font-bold break-words', !d.goal.trim() && 'text-slate')}>{d.goal.trim() || 'Your goal'}</p>
         <p className="mt-1 text-sm text-slate">
           {RHYTHMS.find((r) => r.value === d.rhythm)!.label}
           {d.deadline && `, until ${longDate(d.deadline)}`}

@@ -23,6 +23,9 @@ export function usePactPreview(d: Pick<PactDraft, 'rhythm' | 'deadline'>, timezo
   return { limits: data ?? last, dates: data?.dates ?? [] }
 }
 
+/** The server's limit too (pacts.controller.ts). */
+const MAX_GOAL = 2000
+
 interface FieldsProps {
   d: PactDraft
   set: (change: Partial<PactDraft>) => void
@@ -31,17 +34,17 @@ interface FieldsProps {
 export function GoalFields({ d, set }: FieldsProps) {
   return (
     <div className="space-y-6">
-      <Field label="Your goal" hint="What you’ll do, in a few words.">
+      <Field label="Your goal" hint="What you’ll do.">
         <textarea
           value={d.goal}
           onChange={(e) => set({ goal: e.target.value })}
-          maxLength={200}
-          rows={2}
+          maxLength={MAX_GOAL}
+          rows={4}
           required
           placeholder="Solve one LeetCode problem a day"
           className={cx(inputClass, 'resize-y')}
         />
-        <span className="mt-1 block text-right text-xs text-slate tabular">{d.goal.length}/200</span>
+        <span className="mt-1 block text-right text-xs text-slate tabular">{d.goal.length}/{MAX_GOAL}</span>
       </Field>
       <Field label="Why it matters (optional)" hint="Only you can see this.">
         <textarea value={d.reason} onChange={(e) => set({ reason: e.target.value })} maxLength={500} rows={2} className={cx(inputClass, 'resize-y')} />

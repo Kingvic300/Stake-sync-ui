@@ -166,7 +166,7 @@ function PactProgress({ p, onChanged }: { p: PactItem; onChanged: () => void }) 
           <div className="flex items-center gap-2 text-sm text-slate">
             <Target size={14} aria-hidden /> Goal Pact, {RHYTHMS.find((r) => r.value === p.rhythm)!.label.toLowerCase()}
           </div>
-          <Link to={`/pacts/${p.id}`} className="card-link mt-1 block text-2xl font-bold break-words hover:text-cobalt sm:text-3xl">
+          <Link to={`/pacts/${p.id}`} className="card-link mt-1 line-clamp-3 text-2xl font-bold break-words hover:text-cobalt sm:text-3xl">
             {p.goal}
           </Link>
         </div>
@@ -263,7 +263,7 @@ function Ended({ items }: { items: PactItem[] }) {
               <Target size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold break-words">{p.goal}</span>
+              <span className="line-clamp-2 font-semibold break-words">{p.goal}</span>
               <span className="block text-sm text-slate">
                 Deadline {longDate(p.deadline)}, {plural(p.answered, 'check-in')} answered
               </span>

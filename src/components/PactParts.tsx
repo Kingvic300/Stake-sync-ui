@@ -52,7 +52,7 @@ export function PactCard({ p }: { p: PactItem }) {
         </span>
         <Tag tone={p.answerToken && running ? 'gold' : p.status === 'completed' ? 'cobalt' : 'plain'}>{p.answerToken && running ? 'Check-in due' : pactState(p)}</Tag>
       </div>
-      <Link to={`/pacts/${p.id}`} className="card-link mt-2 block text-xl font-bold break-words hover:text-cobalt">
+      <Link to={`/pacts/${p.id}`} className="card-link mt-2 line-clamp-3 text-xl font-bold break-words hover:text-cobalt">
         {p.goal}
       </Link>
       <p className="mt-auto pt-3 text-sm text-slate">

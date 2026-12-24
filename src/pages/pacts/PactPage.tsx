@@ -10,6 +10,7 @@ import { DetailPageSkeleton } from '../../components/Skeleton'
 import { Button, Fact, Panel, Tag, Toggle } from '../../components/ui'
 import { checkInDay, isOpen, longDate, pactState, RHYTHMS, type PactDetail, type PartnerStatus } from '../../data/pacts'
 import { api, ApiError } from '../../lib/api'
+import { cx } from '../../lib/format'
 import { inputClass } from '../../lib/styles'
 import { useApiData } from '../../lib/useApiData'
 import { useToast } from '../../toast/context'
@@ -74,7 +75,7 @@ function Loaded({ p, setPact }: { p: PactDetail; setPact: (p: PactDetail) => voi
     <div className="mx-auto max-w-[120rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-12 2xl:px-16">
       <header>
         <Tag tone={p.status === 'completed' ? 'cobalt' : p.status === 'paused' ? 'gold' : 'plain'}>{pactState(p)}</Tag>
-        <h1 className="mt-1 text-3xl font-bold break-words sm:text-5xl">{p.goal}</h1>
+        <h1 className={cx('mt-1 font-bold break-words', p.goal.length > 200 ? 'text-xl sm:text-2xl' : 'text-3xl sm:text-5xl')}>{p.goal}</h1>
         {p.reason && <p className="mt-3 max-w-2xl text-lg break-words whitespace-pre-line text-slate">{p.reason}</p>}
         <div className="mt-6 flex flex-wrap gap-2">
           {p.status === 'paused' && p.daysLeft > 0 && (

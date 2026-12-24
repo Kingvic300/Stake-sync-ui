@@ -237,7 +237,7 @@ export function PartnerLink() {
   return (
     <Frame>
       <p className="break-words text-slate">You’re {p.ownerName}’s accountability partner</p>
-      <h1 className="mt-1 text-3xl font-bold break-words sm:text-4xl">{p.goal}</h1>
+      <h1 className={cx('mt-1 font-bold break-words', p.goal!.length > 200 ? 'text-xl sm:text-2xl' : 'text-3xl sm:text-4xl')}>{p.goal}</h1>
       <p className="mt-3 text-slate">
         {running ? `${p.daysLeft ? `${plural(p.daysLeft, 'day')} left` : 'Ends today'}, by ${longDate(p.deadline!)}` : pactState({ status: p.pactStatus!, result: p.result })}
         {p.pactStatus === 'paused' && '. Paused for now'}
