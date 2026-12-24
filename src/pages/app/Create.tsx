@@ -1618,7 +1618,7 @@ function StakeStep({ d, set }: { d: Draft; set: SetFn }) {
             </Choice>
             <Choice on={d.creditPool === 'bought'} onClick={() => set('creditPool', 'bought')}>
               <CreditPill kind="bought" />
-              <span className="mt-1.5 block text-sm text-slate">Bought with naira or USDC. Winnings can be withdrawn, and joiners need a checked account</span>
+              <span className="mt-1.5 block text-sm text-slate">Bought with USDC. Winnings can be withdrawn, and joiners need a checked account</span>
             </Choice>
           </div>
         </fieldset>

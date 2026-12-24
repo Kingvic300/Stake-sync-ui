@@ -71,7 +71,7 @@ export function HowItWorks() {
               },
               {
                 q: 'What are credits?',
-                a: 'Credits are what you stake with. One US dollar is ten credits. Bought credits, and anything you win with them, can be withdrawn to your bank account or as USDC. Welcome credits are a free gift for trying challenges: they’re play money and can’t be withdrawn. Credits aren’t a bank deposit.',
+                a: 'Credits are what you stake with. One US dollar is ten credits. Bought credits, and anything you win with them, can be withdrawn as USDC to your Klyro wallet, and from there to your bank. Welcome credits are a free gift for trying challenges: they’re play money and can’t be withdrawn. Credits aren’t a bank deposit.',
               },
               {
                 q: 'Are there challenges without a stake?',
@@ -428,7 +428,7 @@ function AddMoneySection() {
           <div className="flex items-center gap-4 rounded-2xl bg-white/5 p-4">
             <span className="font-display text-xl font-semibold tabular">20 USDC</span>
             <span className="text-white/60">arrives as</span>
-            <span className="font-display text-xl font-semibold tabular text-[#FFD23F]">20 credits</span>
+            <span className="font-display text-xl font-semibold tabular text-[#FF5B2E]">20 credits</span>
           </div>
         </div>
         <p className="mt-6 text-[15px] text-slate">

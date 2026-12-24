@@ -14,12 +14,12 @@ const payWithKlyro = [
 ]
 
 const cashOut = [
-  ['Add where the money goes', 'In Wallet, tap Withdraw, then add a Nigerian bank account (paid in naira) or a Stellar USDC address. New details wait a short while before money can go to them, to keep your account safe.'],
+  ['Connect your Klyro wallet', 'In Wallet, tap Cash out and connect your Klyro wallet. Money only goes to the wallet linked to your account. A new one waits a short while first, to keep your account safe.'],
   ['Ask for the amount', 'Withdraw any bought credits, including winnings from bought-credit challenges. Welcome credits are play money and can’t be withdrawn.'],
-  ['We send it', 'It goes straight to your Klyro wallet, usually within a minute. We’ll tell you when it lands.'],
+  ['We send it', 'USDC goes straight to your Klyro wallet, usually within a minute. For naira, tap Cash out to bank: Klyro opens, you choose the bank account, and Klyro pays it.'],
 ]
 
-/** Step-by-step guide to buying credits with naira or USDC on Stellar, and withdrawing them. */
+/** Step-by-step guide to buying credits with Klyro, and withdrawing them. */
 export function AddMoneyGuide() {
   const root = useRef<HTMLDivElement>(null)
   useReveal(root)
@@ -51,7 +51,7 @@ export function AddMoneyGuide() {
 
       <Steps icon={<KeyRound size={20} />} title="Pay with Klyro" intro="Pay in USDC from your Klyro wallet. It takes a few taps and your passkey." steps={payWithKlyro} shaded />
 
-      <Steps icon={<ArrowUpRight size={20} />} title="Taking money out" intro="Bought credits and what you win with them can go to your bank or out as USDC." steps={cashOut} />
+      <Steps icon={<ArrowUpRight size={20} />} title="Taking money out" intro="Bought credits and what you win with them go to your Klyro wallet as USDC, and from there to your bank." steps={cashOut} />
 
       <section className="mx-auto max-w-[120rem] px-4 py-20 sm:px-6 lg:px-12 2xl:px-16">
         <SectionHead title="Questions" />
@@ -79,7 +79,7 @@ export function AddMoneyGuide() {
                 a: (
                   <span className="inline-flex items-start gap-2">
                     <ShieldCheck size={18} className="mt-1 shrink-0 text-calm" />
-                    A stake is locked to its challenge and paid out only by the rules everyone accepted, which can’t change once people join. Withdrawals go only to the bank account or address you saved, after a safety wait for new details.
+                    A stake is locked to its challenge and paid out only by the rules everyone accepted, which can’t change once people join. Withdrawals go only to the Klyro wallet linked to your account, after a safety wait for a new one.
                   </span>
                 ),
               },

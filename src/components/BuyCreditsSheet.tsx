@@ -40,7 +40,7 @@ export function BuyCreditsSheet(props: { onClose: () => void; start?: 'naira' | 
         <Soon />
       )}
       {!loading && !failed && (
-        <p className="mt-6 text-sm text-slate">Bought credits work in bought-credit challenges. You can withdraw them, and what you win with them, to your bank account.</p>
+        <p className="mt-6 text-sm text-slate">Bought credits work in bought-credit challenges. You can withdraw them, and what you win with them, to your Klyro wallet.</p>
       )}
     </Sheet>
   )

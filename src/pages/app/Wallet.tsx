@@ -1,9 +1,10 @@
-import { ArrowDownLeft, ArrowUpRight, Ban, Check, ChevronRight, Coins, HandCoins, Landmark, Lock, Plus, Repeat2, Trophy, Wallet as WalletIcon } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Ban, Check, ChevronRight, Coins, HandCoins, Lock, Plus, Repeat2, Trophy, Wallet as WalletIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/context'
 import { AddMoneySheet } from '../../components/AddMoneySheet'
 import { BuyCreditsSheet } from '../../components/BuyCreditsSheet'
+import { KlyroMark } from '../../components/KlyroMark'
 import { CreditPill } from '../../components/CreditKind'
 import type { Challenge, Participation } from '../../data/types'
 import { CREDIT_KINDS } from '../../lib/creditKinds'
@@ -37,7 +38,7 @@ type Filter = 'all' | 'bought' | 'welcome'
 export function Wallet() {
   const ledger = useLedger()
   const toast = useToast()
-  const [sheet, setSheet] = useState<'add' | 'withdraw' | 'switch' | 'request' | 'buy' | 'buy-naira' | 'buy-usdc' | 'cashout' | null>(null)
+  const [sheet, setSheet] = useState<'add' | 'withdraw' | 'switch' | 'request' | 'buy' | 'cashout' | null>(null)
   const creditRequests = useCreditRequests()
   const [filter, setFilter] = useState<Filter>('all')
   const root = useRef<HTMLDivElement>(null)
@@ -142,7 +143,7 @@ export function Wallet() {
       ) : (
       <section className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="rounded-3xl bg-ink p-6 text-white sm:p-8">
-          {/* Bought credits lead: it's what members top up in naira or USDC and can withdraw. */}
+          {/* Bought credits lead: it's what members top up with Klyro and can withdraw. */}
           <CreditPill kind="bought" dark />
           {ledger.ready ? (
             <div className="mt-2 font-display text-5xl font-bold tabular sm:text-6xl" data-credits>
@@ -152,7 +153,7 @@ export function Wallet() {
             <Bone dark className="mt-2 h-14 w-56" />
           )}
           <div className="mt-1 text-sm text-white/70">
-            Yours to stake in bought-credit challenges or withdraw to your bank.
+            Yours to stake in bought-credit challenges or withdraw to your Klyro wallet.
             {ledger.held > 0 && ledger.heldUntil && ` ${cr(ledger.held)} bought recently can be withdrawn from ${new Date(ledger.heldUntil).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}.`}
           </div>
           {ledger.creditsWelcome > 0 && <CreditPill kind="welcome" amount={ledger.creditsWelcome} dark className="mt-3" />}
@@ -192,20 +193,12 @@ export function Wallet() {
           <p className="mt-1 text-slate">Each way shows what it becomes. One US dollar is ten credits.</p>
           <ul className="mt-4 space-y-2">
             <AddWay
-              icon={<Landmark size={18} />}
-              title="Pay in naira"
-              body="Card, bank transfer or USSD on Paystack"
-              kind="bought"
-              note="Withdrawable 7 days after a transfer, 14 after a card"
-              onClick={() => setSheet('buy-naira')}
-            />
-            <AddWay
-              icon={<Coins size={18} />}
-              title="Send USDC on Stellar"
-              body="From an exchange or a Stellar wallet, with your memo"
+              icon={<KlyroMark size={22} />}
+              title="Pay with Klyro"
+              body="USDC from your Klyro wallet, approved with your passkey"
               kind="bought"
               note="Withdrawable straight away"
-              onClick={() => setSheet('buy-usdc')}
+              onClick={() => setSheet('buy')}
             />
             <AddWay icon={<HandCoins size={18} />} title="Ask for free credits" body="25, 50 or 100, reviewed by the team" kind="welcome" note="Play money for welcome-credit challenges" onClick={() => setSheet('request')} />
           </ul>
@@ -259,8 +252,6 @@ export function Wallet() {
 
       {sheet === 'add' && <AddMoneySheet onClose={() => setSheet(null)} />}
       {sheet === 'buy' && <BuyCreditsSheet onClose={() => setSheet(null)} />}
-      {sheet === 'buy-naira' && <BuyCreditsSheet start="naira" onClose={() => setSheet(null)} />}
-      {sheet === 'buy-usdc' && <BuyCreditsSheet start="usdc" onClose={() => setSheet(null)} />}
       {sheet === 'cashout' && <CashOutSheet onClose={() => setSheet(null)} />}
       {sheet === 'request' && <CreditRequestSheet mine={creditRequests.data} onClose={() => setSheet(null)} onSent={creditRequests.refresh} />}
       {sheet === 'withdraw' && <WithdrawSheet onClose={() => setSheet(null)} />}
